@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"flag"
 	"log/slog"
 	"net/http"
 	"os"
@@ -35,6 +36,8 @@ func loadConfig() config {
 }
 
 func main() {
+	migrateOnly := flag.Bool("migrate-only", false, "apply migrations and seed data, then exit")
+	flag.Parse()
 	cfg := loadConfig()
 
 	logLevel := slog.LevelDebug
@@ -44,13 +47,13 @@ func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stderr, &slog.HandlerOptions{Level: logLevel}))
 	slog.SetDefault(logger)
 
-	if err := run(cfg, logger); err != nil {
+	if err := run(cfg, logger, *migrateOnly); err != nil {
 		logger.Error("server exited", "error", err)
 		os.Exit(1)
 	}
 }
 
-func run(cfg config, logger *slog.Logger) error {
+func run(cfg config, logger *slog.Logger, migrateOnly bool) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -62,6 +65,11 @@ func run(cfg config, logger *slog.Logger) error {
 		return err
 	}
 	defer deps.Close()
+
+	if migrateOnly {
+		logger.Info("migrations and seed data applied")
+		return nil
+	}
 
 	srv := &http.Server{
 		Addr:              cfg.Addr,

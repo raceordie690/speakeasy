@@ -2,7 +2,11 @@ package api
 
 import (
 	"context"
+	"errors"
 	"log/slog"
+
+	"github.com/raceordie690/speakeasy/internal/seed"
+	"github.com/raceordie690/speakeasy/internal/store"
 )
 
 // Config carries the runtime configuration the API layer needs.
@@ -15,12 +19,29 @@ type Config struct {
 type Deps struct {
 	Cfg    Config
 	Logger *slog.Logger
+	Store  *store.Store
 }
 
-// BuildDeps constructs the shared dependencies (DB pool, stores, ...).
+// BuildDeps constructs the shared dependencies: DB pool (running migrations)
+// and the seed driver library.
 func BuildDeps(ctx context.Context, cfg Config, logger *slog.Logger) (*Deps, error) {
-	return &Deps{Cfg: cfg, Logger: logger}, nil
+	if cfg.DatabaseURL == "" {
+		return nil, errors.New("DATABASE_URL is required")
+	}
+	st, err := store.Open(ctx, cfg.DatabaseURL)
+	if err != nil {
+		return nil, err
+	}
+	if err := seed.Apply(ctx, st); err != nil {
+		st.Close()
+		return nil, err
+	}
+	return &Deps{Cfg: cfg, Logger: logger, Store: st}, nil
 }
 
 // Close releases held resources.
-func (d *Deps) Close() {}
+func (d *Deps) Close() {
+	if d.Store != nil {
+		d.Store.Close()
+	}
+}

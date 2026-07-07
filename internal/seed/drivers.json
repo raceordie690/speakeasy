@@ -1,0 +1,45 @@
+{
+  "_note": "Seed driver library. Values are typical published Thiele/Small parameters but may lag manufacturer revisions — verify against the current datasheet before building.",
+  "drivers": [
+    {
+      "name": "RS180-8", "manufacturer": "Dayton Audio",
+      "fs_hz": 37.3, "qes": 0.48, "qms": 2.13, "vas_l": 23.5, "re_ohm": 6.2,
+      "le_mh": 0.88, "sd_cm2": 137, "xmax_mm": 6.2, "znom_ohm": 8, "pe_w": 60
+    },
+    {
+      "name": "RS270-8", "manufacturer": "Dayton Audio",
+      "fs_hz": 27.7, "qes": 0.45, "qms": 2.4, "vas_l": 94, "re_ohm": 6.3,
+      "le_mh": 1.4, "sd_cm2": 346, "xmax_mm": 9.2, "znom_ohm": 8, "pe_w": 100
+    },
+    {
+      "name": "RSS315HF-4", "manufacturer": "Dayton Audio",
+      "fs_hz": 21.5, "qes": 0.48, "qms": 2.3, "vas_l": 143, "re_ohm": 3.4,
+      "le_mh": 2.0, "sd_cm2": 498, "xmax_mm": 14, "znom_ohm": 4, "pe_w": 300
+    },
+    {
+      "name": "SB17NRXC35-8", "manufacturer": "SB Acoustics",
+      "fs_hz": 32, "qes": 0.35, "qms": 4.3, "vas_l": 32, "re_ohm": 5.9,
+      "le_mh": 0.5, "sd_cm2": 136, "xmax_mm": 5.5, "znom_ohm": 8, "pe_w": 60
+    },
+    {
+      "name": "SB23NRXS45-8", "manufacturer": "SB Acoustics",
+      "fs_hz": 26, "qes": 0.38, "qms": 5.5, "vas_l": 62, "re_ohm": 5.8,
+      "le_mh": 0.65, "sd_cm2": 240, "xmax_mm": 7, "znom_ohm": 8, "pe_w": 80
+    },
+    {
+      "name": "Discovery 15W/8530K00", "manufacturer": "Scan-Speak",
+      "fs_hz": 39.6, "qes": 0.40, "qms": 3.9, "vas_l": 12.7, "re_ohm": 5.7,
+      "le_mh": 0.25, "sd_cm2": 85, "xmax_mm": 4.5, "znom_ohm": 8, "pe_w": 50
+    },
+    {
+      "name": "Discovery 22W/4534G00", "manufacturer": "Scan-Speak",
+      "fs_hz": 24, "qes": 0.42, "qms": 4.5, "vas_l": 116, "re_ohm": 3.5,
+      "le_mh": 1.1, "sd_cm2": 235, "xmax_mm": 8, "znom_ohm": 4, "pe_w": 100
+    },
+    {
+      "name": "W5-1138SMF", "manufacturer": "Tang Band",
+      "fs_hz": 45, "qes": 0.55, "qms": 3.2, "vas_l": 6.4, "re_ohm": 3.5,
+      "le_mh": 0.35, "sd_cm2": 78, "xmax_mm": 6.5, "znom_ohm": 4, "pe_w": 40
+    }
+  ]
+}
