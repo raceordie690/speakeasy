@@ -49,6 +49,18 @@ func NewRouter(d *Deps) http.Handler {
 	mux.HandleFunc("POST /api/v1/compare", d.requireAuth(d.handleCompare))
 	mux.HandleFunc("POST /api/v1/suggest", d.requireAuth(d.handleSuggest))
 
+	mux.HandleFunc("POST /api/v1/drivers/{id}/measurements", d.requireAuth(d.handleUploadMeasurement))
+	mux.HandleFunc("GET /api/v1/measurements", d.requireAuth(d.handleListMeasurements))
+	mux.HandleFunc("DELETE /api/v1/measurements/{id}", d.requireAuth(d.handleDeleteMeasurement))
+
+	mux.HandleFunc("GET /api/v1/projects/{id}/xovers", d.requireAuth(d.handleListXovers))
+	mux.HandleFunc("POST /api/v1/projects/{id}/xovers", d.requireAuth(d.handleCreateXover))
+	mux.HandleFunc("GET /api/v1/xovers/{id}", d.requireAuth(d.handleGetXover))
+	mux.HandleFunc("PATCH /api/v1/xovers/{id}", d.requireAuth(d.handleUpdateXover))
+	mux.HandleFunc("DELETE /api/v1/xovers/{id}", d.requireAuth(d.handleDeleteXover))
+	mux.HandleFunc("POST /api/v1/xover/simulate", d.requireAuth(d.handleXoverSimulate))
+	mux.HandleFunc("POST /api/v1/xover/generate", d.requireAuth(d.handleXoverGenerate))
+
 	mux.HandleFunc("GET /api/v1/assistant/status", d.requireAuth(d.handleAssistantStatus))
 	mux.HandleFunc("POST /api/v1/assistant/extract", d.requireAuth(d.handleExtract))
 	mux.HandleFunc("POST /api/v1/assistant/chat", d.requireAuth(d.handleAssistantChat))

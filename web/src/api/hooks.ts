@@ -2,7 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, ApiError } from './client'
 import type {
   BoxSpec, ChatMessage, CompareItem, Comparison, Design, Driver, DriverDraft,
-  DriverParams, Project, SimResult, SimulateRequest, Suggestion, User, Variation,
+  DriverParams, Measurement, Project, SimResult, SimulateRequest, Suggestion,
+  User, Variation, Xover, XoverConfig, XoverNetwork, XoverSimResult, XoverWay,
 } from './types'
 
 export function useMe() {
@@ -202,6 +203,107 @@ export function useSuggest() {
   return useMutation({
     mutationFn: (body: { driver: DriverParams; box_type: 'sealed' | 'ported' }) =>
       api<{ suggestions: Suggestion[] }>('POST', '/api/v1/suggest', body),
+  })
+}
+
+export function useMeasurements() {
+  return useQuery<Measurement[]>({
+    queryKey: ['measurements'],
+    queryFn: () => api<Measurement[]>('GET', '/api/v1/measurements'),
+  })
+}
+
+export function useUploadMeasurement() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: { driverId: string; kind: 'frd' | 'zma'; file: File }) => {
+      const form = new FormData()
+      form.append('kind', input.kind)
+      form.append('file', input.file)
+      const resp = await fetch(`/api/v1/drivers/${input.driverId}/measurements`, {
+        method: 'POST', body: form, credentials: 'same-origin',
+      })
+      const data = await resp.json().catch(() => null)
+      if (!resp.ok) throw new Error(data?.error?.message ?? 'upload failed')
+      return data as Measurement
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['measurements'] }),
+  })
+}
+
+export function useDeleteMeasurement() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => api<void>('DELETE', `/api/v1/measurements/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['measurements'] }),
+  })
+}
+
+export function useXovers(projectId: string) {
+  return useQuery<Xover[]>({
+    queryKey: ['xovers', projectId],
+    queryFn: () => api<Xover[]>('GET', `/api/v1/projects/${projectId}/xovers`),
+  })
+}
+
+export function useXover(id: string) {
+  return useQuery<Xover>({
+    queryKey: ['xover', id],
+    queryFn: () => api<Xover>('GET', `/api/v1/xovers/${id}`),
+  })
+}
+
+export function useCreateXover(projectId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: { name: string; config: XoverConfig }) =>
+      api<Xover>('POST', `/api/v1/projects/${projectId}/xovers`, body),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['xovers', projectId] }),
+  })
+}
+
+export function useUpdateXover() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, ...body }: { id: string; name: string; config: XoverConfig }) =>
+      api<Xover>('PATCH', `/api/v1/xovers/${id}`, body),
+    onSuccess: (x) => {
+      qc.setQueryData(['xover', x.id], x)
+      qc.invalidateQueries({ queryKey: ['xovers', x.project_id] })
+    },
+  })
+}
+
+export function useDeleteXover(projectId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => api<void>('DELETE', `/api/v1/xovers/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['xovers', projectId] }),
+  })
+}
+
+/** Live crossover simulation; ways should be pre-debounced and complete. */
+export function useXoverSimulate(ways: XoverWay[] | null) {
+  return useQuery<XoverSimResult>({
+    queryKey: ['xover-simulate', ways],
+    queryFn: () => api<XoverSimResult>('POST', '/api/v1/xover/simulate', { ways }),
+    enabled: ways !== null && ways.length > 0,
+    placeholderData: (prev) => prev,
+    staleTime: Infinity,
+    retry: false,
+  })
+}
+
+export function useXoverGenerate() {
+  return useMutation({
+    mutationFn: (body: {
+      kind: 'lowpass' | 'highpass'
+      alignment: 'butterworth' | 'lr'
+      order: number
+      fc_hz: number
+      r_ohm: number
+      snap_e?: number
+    }) => api<{ network: XoverNetwork }>('POST', '/api/v1/xover/generate', body),
   })
 }
 

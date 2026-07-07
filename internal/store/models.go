@@ -121,6 +121,18 @@ type Driver struct {
 	UpdatedAt    pgtype.Timestamptz `json:"updated_at"`
 }
 
+type DriverMeasurement struct {
+	ID        uuid.UUID          `json:"id"`
+	OwnerID   uuid.UUID          `json:"owner_id"`
+	DriverID  uuid.UUID          `json:"driver_id"`
+	Kind      string             `json:"kind"`
+	Name      string             `json:"name"`
+	FreqHz    []byte             `json:"freq_hz"`
+	Value     []byte             `json:"value"`
+	PhaseDeg  []byte             `json:"phase_deg"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
+}
+
 type Extraction struct {
 	ID         uuid.UUID          `json:"id"`
 	OwnerID    uuid.UUID          `json:"owner_id"`
@@ -155,4 +167,13 @@ type User struct {
 	DisplayName  string             `json:"display_name"`
 	CreatedAt    pgtype.Timestamptz `json:"created_at"`
 	UpdatedAt    pgtype.Timestamptz `json:"updated_at"`
+}
+
+type Xover struct {
+	ID        uuid.UUID          `json:"id"`
+	ProjectID uuid.UUID          `json:"project_id"`
+	Name      string             `json:"name"`
+	Config    []byte             `json:"config"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt pgtype.Timestamptz `json:"updated_at"`
 }

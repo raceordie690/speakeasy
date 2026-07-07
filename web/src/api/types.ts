@@ -143,6 +143,70 @@ export interface ChatMessage {
   content: string
 }
 
+export interface Measurement {
+  id: string
+  driver_id: string
+  kind: 'frd' | 'zma'
+  name: string
+  points: number
+  has_phase: boolean
+  driver?: string
+}
+
+export interface XoverElement {
+  kind: 'resistor' | 'inductor' | 'capacitor'
+  value_mh?: number
+  value_uf?: number
+  value_ohm?: number
+}
+
+export interface XoverStage {
+  shunt: boolean
+  elements: XoverElement[]
+}
+
+export interface XoverNetwork {
+  stages: XoverStage[]
+}
+
+export type XoverWaySource =
+  | { type: 'design'; design_id: string }
+  | { type: 'measurement'; frd_id: string; zma_id: string }
+
+export interface XoverWay {
+  name: string
+  source: XoverWaySource
+  network: XoverNetwork
+  inverted: boolean
+  level_db: number
+}
+
+export interface XoverConfig {
+  schema_version: 1
+  ways: XoverWay[]
+}
+
+export interface Xover {
+  id: string
+  project_id: string
+  name: string
+  config: XoverConfig
+  created_at: string
+  updated_at: string
+}
+
+export interface XoverSimResult {
+  freq_hz: number[]
+  ways: { name: string; spl_db: number[] }[]
+  summed_db: number[]
+  nulled_db: number[]
+  amp_load_ohm: number[]
+  min_amp_load_ohm: number
+  min_amp_load_at_hz: number
+  null_depth_db: number
+  warnings: string[]
+}
+
 export interface SimResult {
   summary: SimSummary
   warnings: string[]

@@ -62,4 +62,5 @@ see `internal/physics/*_test.go`.
 
 M1 box-design vertical slice ✓ → M2 transmission-line modeling + alignment
 suggestions ✓ → M3 Claude-powered datasheet extraction & design assistant ✓
-→ M4 crossover design → M5 room acoustics.
+→ M4 crossover design (passive networks, FRD/ZMA import, summed response +
+reverse null, amp-load check) ✓ → M5 room acoustics.

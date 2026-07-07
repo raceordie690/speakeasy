@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
-  useComparisons, useCreateDesign, useDeleteComparison, useDeleteDesign,
-  useDesigns, useDrivers, useProject,
+  useComparisons, useCreateDesign, useCreateXover, useDeleteComparison,
+  useDeleteDesign, useDeleteXover, useDesigns, useDrivers, useProject, useXovers,
 } from '../api/hooks'
 import { defaultBox } from '../state/editor'
 import { EmptyState, Field, Spinner } from '../components/ui'
@@ -27,10 +27,13 @@ export function ProjectOverview() {
   const { data: project } = useProject(projectId)
   const { data: designs, isLoading } = useDesigns(projectId)
   const { data: comparisons } = useComparisons(projectId)
+  const { data: xovers } = useXovers(projectId)
   const { data: drivers } = useDrivers()
   const createDesign = useCreateDesign(projectId)
+  const createXover = useCreateXover(projectId)
   const delDesign = useDeleteDesign(projectId)
   const delComparison = useDeleteComparison(projectId)
+  const delXover = useDeleteXover(projectId)
   const navigate = useNavigate()
 
   const [showForm, setShowForm] = useState(false)
@@ -116,6 +119,50 @@ export function ProjectOverview() {
                   Delete
                 </button>
               </div>
+            </Link>
+          ))}
+        </div>
+      )}
+
+      <div className="mb-3 mt-8 flex items-center justify-between">
+        <h2 className="text-base font-medium">Crossovers</h2>
+        <button
+          className="btn-ghost px-3 py-1.5 text-xs"
+          onClick={() =>
+            createXover.mutate(
+              { name: 'New crossover', config: { schema_version: 1, ways: [] } },
+              { onSuccess: (x) => navigate(`/projects/${projectId}/xover/${x.id}`) },
+            )
+          }
+        >
+          New crossover
+        </button>
+      </div>
+      {!xovers?.length ? (
+        <p className="text-sm text-muted">
+          None yet — a crossover splits the signal between drivers (woofer/tweeter) with passive filters.
+        </p>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {xovers.map((x) => (
+            <Link
+              key={x.id}
+              to={`/projects/${projectId}/xover/${x.id}`}
+              className="card group flex items-center justify-between p-4 transition-colors hover:border-accent/40"
+            >
+              <div>
+                <p className="text-sm font-medium group-hover:text-accent">{x.name}</p>
+                <p className="text-xs text-muted">{x.config.ways?.length ?? 0} ways</p>
+              </div>
+              <button
+                className="text-xs text-muted opacity-0 transition-opacity hover:text-critical group-hover:opacity-100"
+                onClick={(e) => {
+                  e.preventDefault()
+                  if (confirm(`Delete crossover "${x.name}"?`)) delXover.mutate(x.id)
+                }}
+              >
+                Delete
+              </button>
             </Link>
           ))}
         </div>

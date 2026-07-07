@@ -8,6 +8,7 @@ import { ComparePage } from './pages/ComparePage'
 import { DesignEditor } from './pages/DesignEditor'
 import { ProjectList } from './pages/ProjectList'
 import { ProjectOverview } from './pages/ProjectOverview'
+import { XoverEditor } from './pages/XoverEditor'
 import { Spinner } from './components/ui'
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -31,6 +32,7 @@ export function App() {
       <Route path="/projects/:projectId" element={<RequireAuth><ProjectOverview /></RequireAuth>} />
       <Route path="/projects/:projectId/designs/:designId" element={<RequireAuth><DesignEditor /></RequireAuth>} />
       <Route path="/projects/:projectId/compare" element={<RequireAuth><ComparePage /></RequireAuth>} />
+      <Route path="/projects/:projectId/xover/:xoverId" element={<RequireAuth><XoverEditor /></RequireAuth>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

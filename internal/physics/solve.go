@@ -21,6 +21,7 @@ type RadiatorCurve struct {
 type Result struct {
 	FreqHz            []float64
 	SPLdB             []float64 // half-space, 1 m, at Input.VoltageRMS
+	SPLPhaseDeg       []float64 // far-field pressure phase (for coherent sums)
 	ImpedanceOhm      []float64
 	ImpedancePhaseDeg []float64
 	ExcursionM        []float64 // peak one-way cone displacement
@@ -51,6 +52,7 @@ func Simulate(d Driver, b BoxModel, in Input) (*Result, error) {
 	res := &Result{
 		FreqHz:            in.FreqHz,
 		SPLdB:             make([]float64, n),
+		SPLPhaseDeg:       make([]float64, n),
 		ImpedanceOhm:      make([]float64, n),
 		ImpedancePhaseDeg: make([]float64, n),
 		ExcursionM:        make([]float64, n),
@@ -101,6 +103,7 @@ func Simulate(d Driver, b BoxModel, in Input) (*Result, error) {
 		p := s * complex(rho0/(2*math.Pi*refDistance), 0) * uTotal
 		res.pressure[i] = p
 		res.SPLdB[i] = 20 * math.Log10(math.Max(cmplx.Abs(p), 1e-30)/pRef)
+		res.SPLPhaseDeg[i] = cmplx.Phase(p) * 180 / math.Pi
 	}
 
 	res.GroupDelayS = groupDelay(in.FreqHz, res.pressure)
