@@ -44,13 +44,14 @@ func (g *gridRequest) build(w http.ResponseWriter) ([]float64, bool) {
 }
 
 type simCurves struct {
-	FreqHz            []float64 `json:"freq_hz"`
-	SPLdB             []float64 `json:"spl_db"`
-	ImpedanceOhm      []float64 `json:"impedance_ohm"`
-	ImpedancePhaseDeg []float64 `json:"impedance_phase_deg"`
-	ExcursionMM       []float64 `json:"excursion_mm"`
-	PortVelocityMS    []float64 `json:"port_velocity_ms,omitempty"`
-	GroupDelayMS      []float64 `json:"group_delay_ms"`
+	FreqHz             []float64 `json:"freq_hz"`
+	SPLdB              []float64 `json:"spl_db"`
+	ImpedanceOhm       []float64 `json:"impedance_ohm"`
+	ImpedancePhaseDeg  []float64 `json:"impedance_phase_deg"`
+	ExcursionMM        []float64 `json:"excursion_mm"`
+	PortVelocityMS     []float64 `json:"port_velocity_ms,omitempty"`
+	TerminusVelocityMS []float64 `json:"terminus_velocity_ms,omitempty"`
+	GroupDelayMS       []float64 `json:"group_delay_ms"`
 }
 
 type simResult struct {
@@ -95,8 +96,11 @@ func runSimulation(w http.ResponseWriter, params driverParams, boxRaw json.RawMe
 		},
 	}
 	for _, rad := range res.Radiators {
-		if rad.Name == "port" {
+		switch rad.Name {
+		case "port":
 			out.Curves.PortVelocityMS = rad.VelocityMS
+		case "terminus":
+			out.Curves.TerminusVelocityMS = rad.VelocityMS
 		}
 	}
 

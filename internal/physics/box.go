@@ -12,7 +12,7 @@ type BoxKind string
 const (
 	KindSealed BoxKind = "sealed"
 	KindPorted BoxKind = "ported"
-	// KindTL BoxKind = "tl" — transmission line, arrives in M2.
+	KindTL     BoxKind = "tl"
 )
 
 // Radiator is an auxiliary sound source of the box (a port, a TL terminus).

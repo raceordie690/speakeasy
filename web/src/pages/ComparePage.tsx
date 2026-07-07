@@ -18,13 +18,16 @@ const METRICS: {
   { key: 'ripple', label: 'Ripple', value: (it) => it.summary.ripple_db, format: (v) => `${v.toFixed(2)} dB`, best: 'min' },
   { key: 'sens', label: 'Sensitivity', value: (it) => it.summary.ref_spl_db, format: (v) => `${v.toFixed(1)} dB`, best: 'max' },
   { key: 'maxspl', label: 'Max SPL (Xmax)', value: (it) => it.summary.max_spl_db_at_xmax, format: (v) => `${v.toFixed(1)} dB`, best: 'max' },
-  { key: 'portv', label: 'Peak port vel.', value: (it) => it.summary.peak_port_velocity_ms, format: (v) => `${v.toFixed(1)} m/s`, best: 'min' },
+  { key: 'ventv', label: 'Peak vent vel.', value: (it) => it.summary.peak_port_velocity_ms ?? it.summary.peak_terminus_velocity_ms, format: (v) => `${v.toFixed(1)} m/s`, best: 'min' },
   { key: 'portlen', label: 'Port length', value: (it) => it.summary.port_length_mm, format: (v) => `${v.toFixed(0)} mm` },
 ]
 
 function boxDescription(it: CompareItem): string {
-  const qtc = it.summary.qtc
+  if (it.summary.tl_quarter_wave_hz !== undefined) {
+    return `TL, ¼-wave ${it.summary.tl_quarter_wave_hz.toFixed(0)} Hz`
+  }
   if (it.summary.fb_hz !== undefined) return `ported, Fb ${it.summary.fb_hz.toFixed(0)} Hz`
+  const qtc = it.summary.qtc
   return qtc !== undefined ? `sealed, Qtc ${qtc.toFixed(2)}` : 'sealed'
 }
 

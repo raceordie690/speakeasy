@@ -17,13 +17,37 @@ type Summary struct {
 	FcHz *float64 `json:"fc_hz,omitempty"`
 
 	// Ported only.
-	FbHz              *float64 `json:"fb_hz,omitempty"`
-	PortLengthMM      *float64 `json:"port_length_mm,omitempty"`
-	PeakPortVelocity  *float64 `json:"peak_port_velocity_ms,omitempty"`
-	DetectedFbHz      *float64 `json:"detected_fb_hz,omitempty"` // from the impedance minimum
+	FbHz             *float64 `json:"fb_hz,omitempty"`
+	PortLengthMM     *float64 `json:"port_length_mm,omitempty"`
+	PeakPortVelocity *float64 `json:"peak_port_velocity_ms,omitempty"`
+	DetectedFbHz     *float64 `json:"detected_fb_hz,omitempty"` // from the impedance minimum
+
+	// Transmission line only.
+	TLLengthMM           *float64 `json:"tl_length_mm,omitempty"`
+	TLQuarterWaveHz      *float64 `json:"tl_quarter_wave_hz,omitempty"`
+	PeakTerminusVelocity *float64 `json:"peak_terminus_velocity_ms,omitempty"`
+
 	MaxSPLdBAtXmax    *float64 `json:"max_spl_db_at_xmax,omitempty"`
 	PeakExcursionMM   float64  `json:"peak_excursion_mm"`
 	ExcursionOverXmax bool     `json:"excursion_over_xmax"`
+}
+
+// peakRadiatorVelocity returns the peak air velocity of the named radiator,
+// or nil if the result has no such radiator.
+func peakRadiatorVelocity(res *Result, name string) *float64 {
+	for _, rc := range res.Radiators {
+		if rc.Name != name {
+			continue
+		}
+		peak := 0.0
+		for _, v := range rc.VelocityMS {
+			if v > peak {
+				peak = v
+			}
+		}
+		return &peak
+	}
+	return nil
 }
 
 // RefSPL returns the passband ("mid-band mass-controlled") sensitivity in dB
@@ -152,18 +176,13 @@ func Summarize(d Driver, b BoxModel, in Input, res *Result) Summary {
 		if fbDet := ImpedanceMinBetweenPeaks(res.FreqHz, res.ImpedanceOhm); fbDet > 0 {
 			s.DetectedFbHz = &fbDet
 		}
-		for _, rc := range res.Radiators {
-			if rc.Name != "port" {
-				continue
-			}
-			peak := 0.0
-			for _, v := range rc.VelocityMS {
-				if v > peak {
-					peak = v
-				}
-			}
-			s.PeakPortVelocity = &peak
-		}
+		s.PeakPortVelocity = peakRadiatorVelocity(res, "port")
+	case TLBox:
+		length := box.TotalLengthM() * 1000
+		s.TLLengthMM = &length
+		fq := box.QuarterWaveHz()
+		s.TLQuarterWaveHz = &fq
+		s.PeakTerminusVelocity = peakRadiatorVelocity(res, "terminus")
 	}
 	return s
 }

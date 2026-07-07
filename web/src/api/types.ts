@@ -46,7 +46,21 @@ export interface PortedBox {
   port: { diameter_mm: number; count: number }
 }
 
-export type BoxSpec = SealedBox | PortedBox
+export interface TLSegment {
+  length_mm: number
+  area_start_cm2: number
+  area_end_cm2: number
+  stuffing_rayls_per_m: number
+}
+
+export interface TLBox {
+  type: 'tl'
+  schema_version: 1
+  segments: TLSegment[]
+  end: 'open' | 'closed'
+}
+
+export type BoxSpec = SealedBox | PortedBox | TLBox
 
 export interface Design {
   id: string
@@ -89,6 +103,9 @@ export interface SimSummary {
   port_length_mm?: number
   peak_port_velocity_ms?: number
   detected_fb_hz?: number
+  tl_length_mm?: number
+  tl_quarter_wave_hz?: number
+  peak_terminus_velocity_ms?: number
   max_spl_db_at_xmax?: number
   peak_excursion_mm: number
   excursion_over_xmax: boolean
@@ -101,7 +118,14 @@ export interface SimCurves {
   impedance_phase_deg: number[]
   excursion_mm: number[]
   port_velocity_ms?: number[]
+  terminus_velocity_ms?: number[]
   group_delay_ms: number[]
+}
+
+export interface Suggestion {
+  label: string
+  box: BoxSpec
+  summary: SimSummary
 }
 
 export interface SimResult {

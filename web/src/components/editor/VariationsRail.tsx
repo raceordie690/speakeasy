@@ -7,8 +7,19 @@ import {
 import type { Design } from '../../api/types'
 import { useEditor } from '../../state/editor'
 
-function boxChip(box: { type: string; vb_l: number; fb_hz?: number }) {
-  return box.type === 'ported' ? `ported ${box.vb_l} L @ ${box.fb_hz} Hz` : `sealed ${box.vb_l} L`
+import type { BoxSpec } from '../../api/types'
+
+function boxChip(box: BoxSpec) {
+  switch (box.type) {
+    case 'ported':
+      return `ported ${box.vb_l} L @ ${box.fb_hz} Hz`
+    case 'tl': {
+      const len = box.segments.reduce((sum, s) => sum + s.length_mm, 0) / 1000
+      return `TL ${len.toFixed(2)} m, ${box.end}`
+    }
+    default:
+      return `sealed ${box.vb_l} L`
+  }
 }
 
 export function VariationsRail({

@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, ApiError } from './client'
 import type {
   BoxSpec, CompareItem, Comparison, Design, Driver, DriverParams,
-  Project, SimResult, SimulateRequest, User, Variation,
+  Project, SimResult, SimulateRequest, Suggestion, User, Variation,
 } from './types'
 
 export function useMe() {
@@ -195,6 +195,13 @@ export function useDeleteComparison(projectId: string) {
   return useMutation({
     mutationFn: (id: string) => api<void>('DELETE', `/api/v1/comparisons/${id}`),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['comparisons', projectId] }),
+  })
+}
+
+export function useSuggest() {
+  return useMutation({
+    mutationFn: (body: { driver: DriverParams; box_type: 'sealed' | 'ported' }) =>
+      api<{ suggestions: Suggestion[] }>('POST', '/api/v1/suggest', body),
   })
 }
 

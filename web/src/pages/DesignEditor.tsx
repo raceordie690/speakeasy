@@ -17,6 +17,9 @@ function SummaryChips({ summary }: { summary?: import('../api/types').SimSummary
     ...(summary.qtc !== undefined ? [['Qtc', summary.qtc.toFixed(3)] as [string, string]] : []),
     ...(summary.fc_hz !== undefined ? [['Fc', `${summary.fc_hz.toFixed(1)} Hz`] as [string, string]] : []),
     ...(summary.fb_hz !== undefined ? [['Fb', `${summary.fb_hz.toFixed(1)} Hz`] as [string, string]] : []),
+    ...(summary.tl_quarter_wave_hz !== undefined
+      ? [['¼-wave', `${summary.tl_quarter_wave_hz.toFixed(1)} Hz`] as [string, string]]
+      : []),
     ['Ripple', `${summary.ripple_db.toFixed(2)} dB`],
     ['Sensitivity', `${summary.ref_spl_db.toFixed(1)} dB @ 2.83 V`],
     ...(summary.max_spl_db_at_xmax !== undefined
@@ -139,6 +142,9 @@ export function DesignEditor() {
           />
           {editor.box.type === 'ported' && (
             <ResponseChart title="Port air velocity" unit="m/s" series={single(curves?.port_velocity_ms)} refLine={17} refLineLabel="chuffing risk" />
+          )}
+          {editor.box.type === 'tl' && curves?.terminus_velocity_ms && (
+            <ResponseChart title="Terminus air velocity" unit="m/s" series={single(curves.terminus_velocity_ms)} />
           )}
           <ResponseChart title="Group delay" unit="ms" series={single(curves?.group_delay_ms)} />
         </div>

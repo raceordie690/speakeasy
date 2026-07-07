@@ -7,8 +7,19 @@ import {
 import { defaultBox } from '../state/editor'
 import { EmptyState, Field, Spinner } from '../components/ui'
 
-function boxSummary(box: { type: string; vb_l: number; fb_hz?: number }) {
-  return box.type === 'ported' ? `Ported ${box.vb_l} L @ ${box.fb_hz} Hz` : `Sealed ${box.vb_l} L`
+import type { BoxSpec } from '../api/types'
+
+function boxSummary(box: BoxSpec) {
+  switch (box.type) {
+    case 'ported':
+      return `Ported ${box.vb_l} L @ ${box.fb_hz} Hz`
+    case 'tl': {
+      const len = box.segments.reduce((sum, s) => sum + s.length_mm, 0) / 1000
+      return `Transmission line ${len.toFixed(2)} m (${box.end})`
+    }
+    default:
+      return `Sealed ${box.vb_l} L`
+  }
 }
 
 export function ProjectOverview() {

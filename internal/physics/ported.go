@@ -18,7 +18,17 @@ type PortedBox struct {
 	// published alignments assume both disabled.
 	Ql float64
 	Qa float64
+	// EndCorr is the total end-correction factor k in ΔL = k·a. Zero means
+	// the default 1.46 (one flanged end at 0.85a + one free end at 0.61a).
+	EndCorr float64
 }
+
+// End-correction factors by port mounting.
+const (
+	EndCorrOneFlanged  = 0.85 + 0.61 // flush in the baffle, free inner end (default)
+	EndCorrBothFlanged = 0.85 + 0.85 // both ends flanged (e.g. external flares)
+	EndCorrBothFree    = 0.61 + 0.61 // tube suspended away from walls
+)
 
 func init() {
 	registerBox(KindPorted, func(raw json.RawMessage) (BoxModel, error) {
@@ -29,8 +39,9 @@ func init() {
 				DiameterMM float64 `json:"diameter_mm"`
 				Count      int     `json:"count"`
 			} `json:"port"`
-			Ql *float64 `json:"ql"`
-			Qa *float64 `json:"qa"`
+			Ql            *float64 `json:"ql"`
+			Qa            *float64 `json:"qa"`
+			EndCorrection string   `json:"end_correction"`
 		}
 		if err := json.Unmarshal(raw, &spec); err != nil {
 			return nil, fmt.Errorf("invalid ported box spec: %w", err)
@@ -50,6 +61,16 @@ func init() {
 		}
 		if spec.Qa != nil {
 			b.Qa = *spec.Qa
+		}
+		switch spec.EndCorrection {
+		case "", "one_flanged":
+			b.EndCorr = EndCorrOneFlanged
+		case "both_flanged":
+			b.EndCorr = EndCorrBothFlanged
+		case "both_free":
+			b.EndCorr = EndCorrBothFree
+		default:
+			return nil, fmt.Errorf("unknown end_correction %q (one_flanged, both_flanged, both_free)", spec.EndCorrection)
 		}
 		return b, nil
 	})
@@ -84,14 +105,17 @@ func (b PortedBox) PortAreaM2() float64 {
 }
 
 // PortLengthM is the physical port length that tunes the box to Fb, after
-// subtracting end corrections (0.85·a flanged end + 0.61·a free end).
-// A non-positive result means the port cannot be that short: the tuning is
-// unreachable with this diameter.
+// subtracting end corrections (EndCorr·a). A non-positive result means the
+// port cannot be that short: the tuning is unreachable with this diameter.
 func (b PortedBox) PortLengthM() float64 {
 	sp := b.PortAreaM2()
 	omegaB := 2 * math.Pi * b.FbHz
 	leff := speedSound * speedSound * sp / (omegaB * omegaB * b.VbM3)
-	return leff - 1.46*(b.PortDiaM/2)
+	k := b.EndCorr
+	if k == 0 {
+		k = EndCorrOneFlanged
+	}
+	return leff - k*(b.PortDiaM/2)
 }
 
 func (b PortedBox) Load(omega float64, d Driver) BoxLoad {
