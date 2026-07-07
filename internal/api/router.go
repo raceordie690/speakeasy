@@ -43,6 +43,9 @@ func NewRouter(d *Deps) http.Handler {
 	mux.HandleFunc("DELETE /api/v1/variations/{id}", d.requireAuth(d.handleDeleteVariation))
 	mux.HandleFunc("POST /api/v1/variations/{id}/restore", d.requireAuth(d.handleRestoreVariation))
 
+	mux.HandleFunc("POST /api/v1/simulate", d.requireAuth(d.handleSimulate))
+	mux.HandleFunc("POST /api/v1/compare", d.requireAuth(d.handleCompare))
+
 	mux.HandleFunc("GET /api/v1/projects/{id}/comparisons", d.requireAuth(d.handleListComparisons))
 	mux.HandleFunc("POST /api/v1/projects/{id}/comparisons", d.requireAuth(d.handleCreateComparison))
 	mux.HandleFunc("GET /api/v1/comparisons/{id}", d.requireAuth(d.handleGetComparison))
