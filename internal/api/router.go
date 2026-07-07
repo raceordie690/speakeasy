@@ -13,7 +13,15 @@ func NewRouter(d *Deps) http.Handler {
 		w.Write([]byte(`{"status":"ok"}`))
 	})
 
-	var h http.Handler = mux
+	mux.HandleFunc("POST /api/v1/auth/register", d.handleRegister)
+	mux.HandleFunc("POST /api/v1/auth/login", d.handleLogin)
+	mux.HandleFunc("POST /api/v1/auth/logout", d.handleLogout)
+	mux.HandleFunc("GET /api/v1/auth/me", d.requireAuth(d.handleMe))
+
+	// Cross-origin protection rejects forged cross-site mutating requests
+	// (complements SameSite=Lax session cookies).
+	cop := http.NewCrossOriginProtection()
+	var h http.Handler = cop.Handler(mux)
 	h = withRecovery(d.Logger, h)
 	h = withRequestLog(d.Logger, h)
 	return h
