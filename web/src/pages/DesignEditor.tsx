@@ -1,8 +1,9 @@
 import { useEffect, useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { useDesign, useDrivers, useSimulate, useUpdateDesign } from '../api/hooks'
+import { useAssistantStatus, useDesign, useDrivers, useSimulate, useUpdateDesign } from '../api/hooks'
 import type { SimulateRequest } from '../api/types'
 import { ResponseChart, SERIES_COLORS } from '../components/charts/ResponseChart'
+import { AssistantPanel } from '../components/editor/AssistantPanel'
 import { BoxPanel } from '../components/editor/BoxPanel'
 import { DriverPanel, paramsMatchDriver } from '../components/editor/DriverPanel'
 import { VariationsRail } from '../components/editor/VariationsRail'
@@ -42,6 +43,8 @@ export function DesignEditor() {
   const { projectId = '', designId = '' } = useParams()
   const { data: design, isLoading } = useDesign(designId)
   const { data: drivers } = useDrivers()
+  const { data: assistantStatus } = useAssistantStatus()
+  const assistantConfigured = assistantStatus?.configured ?? false
   const updateDesign = useUpdateDesign()
   const editor = useEditor()
 
@@ -129,6 +132,7 @@ export function DesignEditor() {
         <div className="flex flex-col gap-4">
           <DriverPanel />
           <BoxPanel summary={sim?.summary} />
+          {assistantConfigured && <AssistantPanel summary={sim?.summary} />}
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">

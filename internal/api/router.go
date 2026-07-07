@@ -49,6 +49,10 @@ func NewRouter(d *Deps) http.Handler {
 	mux.HandleFunc("POST /api/v1/compare", d.requireAuth(d.handleCompare))
 	mux.HandleFunc("POST /api/v1/suggest", d.requireAuth(d.handleSuggest))
 
+	mux.HandleFunc("GET /api/v1/assistant/status", d.requireAuth(d.handleAssistantStatus))
+	mux.HandleFunc("POST /api/v1/assistant/extract", d.requireAuth(d.handleExtract))
+	mux.HandleFunc("POST /api/v1/assistant/chat", d.requireAuth(d.handleAssistantChat))
+
 	mux.HandleFunc("GET /api/v1/projects/{id}/comparisons", d.requireAuth(d.handleListComparisons))
 	mux.HandleFunc("POST /api/v1/projects/{id}/comparisons", d.requireAuth(d.handleCreateComparison))
 	mux.HandleFunc("GET /api/v1/comparisons/{id}", d.requireAuth(d.handleGetComparison))

@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
-import { useCreateDriver, useDrivers } from '../../api/hooks'
+import { useAssistantStatus, useCreateDriver, useDrivers } from '../../api/hooks'
 import type { Driver, DriverParams } from '../../api/types'
 import { useEditor } from '../../state/editor'
 import { Field, NumberInput } from '../ui'
+import { ExtractDialog } from './ExtractDialog'
 
 const PARAM_FIELDS: { key: keyof DriverParams; label: string; suffix: string; step?: number }[] = [
   { key: 'fs_hz', label: 'Fs', suffix: 'Hz', step: 0.1 },
@@ -23,9 +24,11 @@ export function paramsMatchDriver(params: DriverParams, driver: Driver | undefin
 export function DriverPanel() {
   const { driverId, driver, setDriver, patchDriver } = useEditor()
   const { data: drivers } = useDrivers()
+  const { data: assistantStatus } = useAssistantStatus()
   const createDriver = useCreateDriver()
   const [customName, setCustomName] = useState('')
   const [showSaveCustom, setShowSaveCustom] = useState(false)
+  const [showExtract, setShowExtract] = useState(false)
 
   const selected = useMemo(() => drivers?.find((d) => d.id === driverId), [drivers, driverId])
   const modified = !paramsMatchDriver(driver, selected)
@@ -71,6 +74,13 @@ export function DriverPanel() {
           </optgroup>
         </select>
       </Field>
+
+      {assistantStatus?.configured && (
+        <button className="btn-ghost mt-3 w-full" onClick={() => setShowExtract(true)}>
+          Extract from datasheet…
+        </button>
+      )}
+      {showExtract && <ExtractDialog onClose={() => setShowExtract(false)} />}
 
       <div className="mt-3 grid grid-cols-2 gap-3">
         {PARAM_FIELDS.map(({ key, label, suffix, step }) => (

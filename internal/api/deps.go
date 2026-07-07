@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 
+	"github.com/raceordie690/speakeasy/internal/assistant"
 	"github.com/raceordie690/speakeasy/internal/seed"
 	"github.com/raceordie690/speakeasy/internal/store"
 )
@@ -20,6 +21,9 @@ type Deps struct {
 	Cfg    Config
 	Logger *slog.Logger
 	Store  *store.Store
+	// Assistant is nil when no ANTHROPIC_API_KEY is configured; the
+	// assistant endpoints then answer 503 and the UI hides the features.
+	Assistant assistant.Client
 }
 
 // BuildDeps constructs the shared dependencies: DB pool (running migrations)
@@ -36,7 +40,7 @@ func BuildDeps(ctx context.Context, cfg Config, logger *slog.Logger) (*Deps, err
 		st.Close()
 		return nil, err
 	}
-	return &Deps{Cfg: cfg, Logger: logger, Store: st}, nil
+	return &Deps{Cfg: cfg, Logger: logger, Store: st, Assistant: assistant.NewFromEnv()}, nil
 }
 
 // Close releases held resources.

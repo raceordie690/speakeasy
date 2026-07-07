@@ -90,6 +90,16 @@ type DesignVariation struct {
 	CreatedAt              pgtype.Timestamptz `json:"created_at"`
 }
 
+type Document struct {
+	ID        uuid.UUID          `json:"id"`
+	OwnerID   uuid.UUID          `json:"owner_id"`
+	Filename  string             `json:"filename"`
+	SourceUrl string             `json:"source_url"`
+	Content   []byte             `json:"content"`
+	SizeBytes int64              `json:"size_bytes"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
+}
+
 type Driver struct {
 	ID           uuid.UUID          `json:"id"`
 	OwnerID      uuid.NullUUID      `json:"owner_id"`
@@ -109,6 +119,17 @@ type Driver struct {
 	Extra        []byte             `json:"extra"`
 	CreatedAt    pgtype.Timestamptz `json:"created_at"`
 	UpdatedAt    pgtype.Timestamptz `json:"updated_at"`
+}
+
+type Extraction struct {
+	ID         uuid.UUID          `json:"id"`
+	OwnerID    uuid.UUID          `json:"owner_id"`
+	DocumentID uuid.NullUUID      `json:"document_id"`
+	Status     string             `json:"status"`
+	Model      string             `json:"model"`
+	Draft      []byte             `json:"draft"`
+	Error      string             `json:"error"`
+	CreatedAt  pgtype.Timestamptz `json:"created_at"`
 }
 
 type Project struct {

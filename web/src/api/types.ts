@@ -128,6 +128,21 @@ export interface Suggestion {
   summary: SimSummary
 }
 
+export interface DriverDraft extends DriverParams {
+  name: string
+  manufacturer: string
+  znom_ohm: number
+  pe_w: number
+  citations: Record<string, number>
+  notes: string
+  not_a_datasheet: boolean
+}
+
+export interface ChatMessage {
+  role: 'user' | 'assistant'
+  content: string
+}
+
 export interface SimResult {
   summary: SimSummary
   warnings: string[]

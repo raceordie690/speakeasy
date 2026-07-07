@@ -26,6 +26,14 @@ docker compose --profile app up --build   # app on :8080
 The production binary embeds the built SPA (`-tags embedweb`); it needs only
 `DATABASE_URL` (and `SPEAKEASY_ENV=prod` for secure cookies).
 
+### Claude design assistant (optional)
+
+Set `ANTHROPIC_API_KEY` to enable the assistant features: datasheet
+extraction (upload a driver PDF or paste a URL — Claude reads it and drafts
+the Thiele/Small parameters with page citations for review) and a design
+chat panel grounded in the live simulation. Without the key the endpoints
+answer 503 and the UI hides the features.
+
 ## Tests
 
 ```bash
@@ -52,6 +60,6 @@ see `internal/physics/*_test.go`.
 
 ## Roadmap
 
-M1 (this) box-design vertical slice → M2 transmission-line modeling +
-alignment suggestions → M3 Claude-powered datasheet extraction & design
-assistant → M4 crossover design → M5 room acoustics.
+M1 box-design vertical slice ✓ → M2 transmission-line modeling + alignment
+suggestions ✓ → M3 Claude-powered datasheet extraction & design assistant ✓
+→ M4 crossover design → M5 room acoustics.

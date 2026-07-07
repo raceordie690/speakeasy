@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, ApiError } from './client'
 import type {
-  BoxSpec, CompareItem, Comparison, Design, Driver, DriverParams,
-  Project, SimResult, SimulateRequest, Suggestion, User, Variation,
+  BoxSpec, ChatMessage, CompareItem, Comparison, Design, Driver, DriverDraft,
+  DriverParams, Project, SimResult, SimulateRequest, Suggestion, User, Variation,
 } from './types'
 
 export function useMe() {
@@ -202,6 +202,45 @@ export function useSuggest() {
   return useMutation({
     mutationFn: (body: { driver: DriverParams; box_type: 'sealed' | 'ported' }) =>
       api<{ suggestions: Suggestion[] }>('POST', '/api/v1/suggest', body),
+  })
+}
+
+export function useAssistantStatus() {
+  return useQuery<{ configured: boolean }>({
+    queryKey: ['assistant-status'],
+    queryFn: () => api<{ configured: boolean }>('GET', '/api/v1/assistant/status'),
+    staleTime: Infinity,
+  })
+}
+
+export function useExtractDatasheet() {
+  return useMutation({
+    mutationFn: async (source: { file?: File; url?: string }) => {
+      if (source.file) {
+        const form = new FormData()
+        form.append('file', source.file)
+        const resp = await fetch('/api/v1/assistant/extract', {
+          method: 'POST',
+          body: form,
+          credentials: 'same-origin',
+        })
+        const data = await resp.json().catch(() => null)
+        if (!resp.ok) {
+          throw new Error(data?.error?.message ?? 'extraction failed')
+        }
+        return data as { extraction_id: string; draft: DriverDraft }
+      }
+      return api<{ extraction_id: string; draft: DriverDraft }>(
+        'POST', '/api/v1/assistant/extract', { url: source.url },
+      )
+    },
+  })
+}
+
+export function useAssistantChat() {
+  return useMutation({
+    mutationFn: (body: { messages: ChatMessage[]; design_context: unknown }) =>
+      api<{ reply: string }>('POST', '/api/v1/assistant/chat', body),
   })
 }
 

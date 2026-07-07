@@ -11,12 +11,17 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/raceordie690/speakeasy/internal/assistant"
 	"github.com/raceordie690/speakeasy/internal/testutil"
 )
 
 // newTestServer builds the full router against a dedicated fresh database
 // (seed drivers included) and returns an httptest server.
 func newTestServer(t *testing.T) *httptest.Server {
+	return newTestServerWithAssistant(t, nil)
+}
+
+func newTestServerWithAssistant(t *testing.T, a assistant.Client) *httptest.Server {
 	t.Helper()
 	url := testutil.FreshDB(t, "api")
 	ctx := context.Background()
@@ -26,6 +31,7 @@ func newTestServer(t *testing.T) *httptest.Server {
 	if err != nil {
 		t.Fatal(err)
 	}
+	deps.Assistant = a // tests never talk to the real API
 	t.Cleanup(deps.Close)
 
 	srv := httptest.NewServer(NewRouter(deps))
