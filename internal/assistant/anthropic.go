@@ -48,8 +48,8 @@ var extractTool = anthropic.ToolParam{
 			"znom_ohm":     map[string]any{"type": "number", "description": "Nominal impedance in ohms"},
 			"pe_w":         map[string]any{"type": "number", "description": "Rated/nominal power handling in watts"},
 			"citations": map[string]any{
-				"type":        "object",
-				"description": "For each extracted field, the 1-indexed page number of the datasheet where the value appears, e.g. {\"fs_hz\": 2}",
+				"type":                 "object",
+				"description":          "For each extracted field, the 1-indexed page number of the datasheet where the value appears, e.g. {\"fs_hz\": 2}",
 				"additionalProperties": map[string]any{"type": "integer"},
 			},
 			"notes": map[string]any{

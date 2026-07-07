@@ -58,7 +58,7 @@ func run(cfg config, logger *slog.Logger, migrateOnly bool) error {
 	defer stop()
 
 	deps, err := api.BuildDeps(ctx, api.Config{
-		DatabaseURL: cfg.DatabaseURL,
+		DatabaseURL:   cfg.DatabaseURL,
 		SecureCookies: cfg.Env == "prod",
 	}, logger)
 	if err != nil {
