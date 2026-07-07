@@ -9,29 +9,17 @@ import (
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
-	"os"
 	"testing"
 
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/raceordie690/speakeasy/internal/testutil"
 )
 
-// newTestServer builds the full router against a fresh TEST_DATABASE_URL
-// schema (seed drivers included) and returns an httptest server.
+// newTestServer builds the full router against a dedicated fresh database
+// (seed drivers included) and returns an httptest server.
 func newTestServer(t *testing.T) *httptest.Server {
 	t.Helper()
-	url := os.Getenv("TEST_DATABASE_URL")
-	if url == "" {
-		t.Skip("TEST_DATABASE_URL not set")
-	}
+	url := testutil.FreshDB(t, "api")
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, url)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := pool.Exec(ctx, "DROP SCHEMA public CASCADE; CREATE SCHEMA public"); err != nil {
-		t.Fatal(err)
-	}
-	pool.Close()
 
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	deps, err := BuildDeps(ctx, Config{DatabaseURL: url}, logger)

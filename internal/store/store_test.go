@@ -4,33 +4,20 @@ import (
 	"context"
 	"encoding/json"
 	"io/fs"
-	"os"
 	"testing"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5/stdlib"
 	"github.com/pressly/goose/v3"
+
+	"github.com/raceordie690/speakeasy/internal/testutil"
 )
 
-// testStore connects to TEST_DATABASE_URL with a fresh schema, or skips.
+// testStore opens a Store against a dedicated fresh database, or skips.
 func testStore(t *testing.T) *Store {
 	t.Helper()
-	url := os.Getenv("TEST_DATABASE_URL")
-	if url == "" {
-		t.Skip("TEST_DATABASE_URL not set")
-	}
-	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, url)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := pool.Exec(ctx, "DROP SCHEMA public CASCADE; CREATE SCHEMA public"); err != nil {
-		t.Fatal(err)
-	}
-	pool.Close()
-
-	s, err := Open(ctx, url)
+	url := testutil.FreshDB(t, "store")
+	s, err := Open(context.Background(), url)
 	if err != nil {
 		t.Fatal(err)
 	}
