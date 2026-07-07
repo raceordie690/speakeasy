@@ -2,6 +2,8 @@ package api
 
 import (
 	"net/http"
+
+	"github.com/raceordie690/speakeasy/internal/webdist"
 )
 
 // NewRouter builds the full route table. All API routes live under /api/v1.
@@ -51,6 +53,10 @@ func NewRouter(d *Deps) http.Handler {
 	mux.HandleFunc("GET /api/v1/comparisons/{id}", d.requireAuth(d.handleGetComparison))
 	mux.HandleFunc("PATCH /api/v1/comparisons/{id}", d.requireAuth(d.handleUpdateComparison))
 	mux.HandleFunc("DELETE /api/v1/comparisons/{id}", d.requireAuth(d.handleDeleteComparison))
+
+	if spa := webdist.Handler(); spa != nil {
+		mux.Handle("/", spa)
+	}
 
 	// Cross-origin protection rejects forged cross-site mutating requests
 	// (complements SameSite=Lax session cookies).

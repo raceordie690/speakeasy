@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+/* Design tokens — dark theme is the product default. Chart series colors are
+   the validated categorical palette (dark-surface steps). */
+@theme {
+  --color-plane: #0d0d0d;
+  --color-surface: #1a1a19;
+  --color-raised: #232322;
+  --color-ink: #ffffff;
+  --color-ink-2: #c3c2b7;
+  --color-muted: #898781;
+  --color-grid: #2c2c2a;
+  --color-baseline: #383835;
+  --color-hairline: rgba(255, 255, 255, 0.1);
+  --color-accent: #3987e5;
+  --color-accent-deep: #1c5cab;
+  --color-good: #0ca30c;
+  --color-warning: #fab219;
+  --color-serious: #ec835a;
+  --color-critical: #d03b3b;
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-plane text-ink font-sans antialiased;
+}
+
+@layer components {
+  .card {
+    @apply bg-surface border border-hairline rounded-xl;
+  }
+  .btn-primary,
+  .btn-ghost,
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium
+      transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default;
+  }
+  .btn-primary {
+    @apply bg-accent text-white hover:bg-accent-deep;
+  }
+  .btn-ghost {
+    @apply bg-transparent text-ink-2 border border-hairline hover:bg-raised hover:text-ink;
+  }
+  .btn-danger {
+    @apply bg-transparent text-critical border border-hairline hover:bg-critical/10;
+  }
+  .input {
+    @apply w-full rounded-lg bg-raised border border-hairline px-3 py-2 text-sm text-ink
+      placeholder:text-muted focus:outline-none focus:border-accent;
+  }
+  .label {
+    @apply block text-xs font-medium text-muted mb-1;
+  }
+}

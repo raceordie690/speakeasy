@@ -31,7 +31,9 @@ sqlc:
 
 ## build: build the production binary with the embedded frontend
 build: web-build
-	go build -o bin/speakeasy ./cmd/speakeasy
+	rm -rf internal/webdist/dist
+	cp -r web/dist internal/webdist/dist
+	go build -tags embedweb -o bin/speakeasy ./cmd/speakeasy
 
 web-build:
 	cd web && npm ci && npm run build

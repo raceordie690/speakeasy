@@ -149,6 +149,7 @@ func (d *Deps) handleSimulate(w http.ResponseWriter, r *http.Request) {
 
 type compareItem struct {
 	VariationID string `json:"variation_id"`
+	DesignID    string `json:"design_id"`
 	Label       string `json:"label"`
 	simResult
 }
@@ -203,7 +204,9 @@ func (d *Deps) handleCompare(w http.ResponseWriter, r *http.Request) {
 		if !ok {
 			return
 		}
-		items = append(items, compareItem{VariationID: id.String(), Label: v.Label, simResult: result})
+		items = append(items, compareItem{
+			VariationID: id.String(), DesignID: v.DesignID.String(), Label: v.Label, simResult: result,
+		})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"items": items})
 }
