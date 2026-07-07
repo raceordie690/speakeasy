@@ -191,12 +191,12 @@ WHERE v.id = ANY($1::uuid[]) AND p.owner_id = $2
 `
 
 type GetVariationsParams struct {
-	Column1 []uuid.UUID `json:"column_1"`
+	Ids     []uuid.UUID `json:"ids"`
 	OwnerID uuid.UUID   `json:"owner_id"`
 }
 
 func (q *Queries) GetVariations(ctx context.Context, arg GetVariationsParams) ([]DesignVariation, error) {
-	rows, err := q.db.Query(ctx, getVariations, arg.Column1, arg.OwnerID)
+	rows, err := q.db.Query(ctx, getVariations, arg.Ids, arg.OwnerID)
 	if err != nil {
 		return nil, err
 	}

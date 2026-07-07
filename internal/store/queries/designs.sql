@@ -55,7 +55,7 @@ WHERE v.id = $1 AND p.owner_id = $2;
 SELECT v.* FROM design_variations v
 JOIN designs d ON d.id = v.design_id
 JOIN projects p ON p.id = d.project_id
-WHERE v.id = ANY($1::uuid[]) AND p.owner_id = $2;
+WHERE v.id = ANY(sqlc.arg(ids)::uuid[]) AND p.owner_id = sqlc.arg(owner_id);
 
 -- name: UpdateVariationMeta :one
 UPDATE design_variations v SET label = $3, notes = $4

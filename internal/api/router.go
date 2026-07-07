@@ -18,6 +18,37 @@ func NewRouter(d *Deps) http.Handler {
 	mux.HandleFunc("POST /api/v1/auth/logout", d.handleLogout)
 	mux.HandleFunc("GET /api/v1/auth/me", d.requireAuth(d.handleMe))
 
+	mux.HandleFunc("GET /api/v1/projects", d.requireAuth(d.handleListProjects))
+	mux.HandleFunc("POST /api/v1/projects", d.requireAuth(d.handleCreateProject))
+	mux.HandleFunc("GET /api/v1/projects/{id}", d.requireAuth(d.handleGetProject))
+	mux.HandleFunc("PATCH /api/v1/projects/{id}", d.requireAuth(d.handleUpdateProject))
+	mux.HandleFunc("DELETE /api/v1/projects/{id}", d.requireAuth(d.handleDeleteProject))
+
+	mux.HandleFunc("GET /api/v1/drivers", d.requireAuth(d.handleListDrivers))
+	mux.HandleFunc("POST /api/v1/drivers", d.requireAuth(d.handleCreateDriver))
+	mux.HandleFunc("GET /api/v1/drivers/{id}", d.requireAuth(d.handleGetDriver))
+	mux.HandleFunc("PATCH /api/v1/drivers/{id}", d.requireAuth(d.handleUpdateDriver))
+	mux.HandleFunc("DELETE /api/v1/drivers/{id}", d.requireAuth(d.handleDeleteDriver))
+
+	mux.HandleFunc("GET /api/v1/projects/{id}/designs", d.requireAuth(d.handleListDesigns))
+	mux.HandleFunc("POST /api/v1/projects/{id}/designs", d.requireAuth(d.handleCreateDesign))
+	mux.HandleFunc("GET /api/v1/designs/{id}", d.requireAuth(d.handleGetDesign))
+	mux.HandleFunc("PATCH /api/v1/designs/{id}", d.requireAuth(d.handleUpdateDesign))
+	mux.HandleFunc("DELETE /api/v1/designs/{id}", d.requireAuth(d.handleDeleteDesign))
+	mux.HandleFunc("POST /api/v1/designs/{id}/finalize", d.requireAuth(d.handleFinalizeDesign))
+
+	mux.HandleFunc("GET /api/v1/designs/{id}/variations", d.requireAuth(d.handleListVariations))
+	mux.HandleFunc("POST /api/v1/designs/{id}/variations", d.requireAuth(d.handleCreateVariation))
+	mux.HandleFunc("PATCH /api/v1/variations/{id}", d.requireAuth(d.handleUpdateVariation))
+	mux.HandleFunc("DELETE /api/v1/variations/{id}", d.requireAuth(d.handleDeleteVariation))
+	mux.HandleFunc("POST /api/v1/variations/{id}/restore", d.requireAuth(d.handleRestoreVariation))
+
+	mux.HandleFunc("GET /api/v1/projects/{id}/comparisons", d.requireAuth(d.handleListComparisons))
+	mux.HandleFunc("POST /api/v1/projects/{id}/comparisons", d.requireAuth(d.handleCreateComparison))
+	mux.HandleFunc("GET /api/v1/comparisons/{id}", d.requireAuth(d.handleGetComparison))
+	mux.HandleFunc("PATCH /api/v1/comparisons/{id}", d.requireAuth(d.handleUpdateComparison))
+	mux.HandleFunc("DELETE /api/v1/comparisons/{id}", d.requireAuth(d.handleDeleteComparison))
+
 	// Cross-origin protection rejects forged cross-site mutating requests
 	// (complements SameSite=Lax session cookies).
 	cop := http.NewCrossOriginProtection()

@@ -1,7 +1,7 @@
 -- name: ListDrivers :many
 SELECT * FROM drivers
 WHERE (source = 'seed' OR owner_id = $1)
-  AND ($2::text = '' OR name ILIKE '%' || $2 || '%' OR manufacturer ILIKE '%' || $2 || '%')
+  AND (sqlc.arg(query)::text = '' OR name ILIKE '%' || sqlc.arg(query) || '%' OR manufacturer ILIKE '%' || sqlc.arg(query) || '%')
 ORDER BY source DESC, manufacturer, name;
 
 -- name: GetDriver :one

@@ -138,11 +138,11 @@ ORDER BY source DESC, manufacturer, name
 
 type ListDriversParams struct {
 	OwnerID uuid.NullUUID `json:"owner_id"`
-	Column2 string        `json:"column_2"`
+	Query   string        `json:"query"`
 }
 
 func (q *Queries) ListDrivers(ctx context.Context, arg ListDriversParams) ([]Driver, error) {
-	rows, err := q.db.Query(ctx, listDrivers, arg.OwnerID, arg.Column2)
+	rows, err := q.db.Query(ctx, listDrivers, arg.OwnerID, arg.Query)
 	if err != nil {
 		return nil, err
 	}
